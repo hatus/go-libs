@@ -31,6 +31,9 @@ type Session interface {
 // do relógio ou o cancelamento, trata tudo o que já chegou, anda o relógio e
 // desenha de novo. translate diz que evento é o do tcell. Devolve true se
 // a tela fechou (EOF).
+//
+// Com o canal de eventos fechado (depois de screen.Fini), a sessão recebe
+// [input.EOF] e o laço sai, mesmo que translate ignore o fim.
 func Run(ctx context.Context, screen tcell.Screen, session Session, translate func(tcell.Event) (input.Event, bool)) (gone bool) {
 	run := runner{screen: screen, session: session, translate: translate}
 	run.draw()
@@ -41,8 +44,12 @@ func Run(ctx context.Context, screen tcell.Screen, session Session, translate fu
 		select {
 		case <-ctx.Done():
 			return false
-		case event := <-events:
-			if quit, closed := run.handleQueued(event, events); quit {
+		case event, open := <-events:
+			if !open {
+				run.end()
+				return true
+			}
+			if quit, closed := run.handleQueued(ctx, event, events); quit {
 				return closed
 			}
 		case <-timer.C:
@@ -83,15 +90,30 @@ func (r runner) handle(event tcell.Event) (quit, closed bool) {
 	return quit, closed
 }
 
+// end avisa a sessão de que o canal de eventos fechou.
+func (r runner) end() {
+	r.session.HandleEvent(input.Event{Kind: input.EOF})
+}
+
 // handleQueued trata first e tudo o que já chegou depois dele, até um pedir para
-// sair.
-func (r runner) handleQueued(first tcell.Event, events <-chan tcell.Event) (quit, closed bool) {
+// sair, o canal fechar ou ctx ser cancelado.
+func (r runner) handleQueued(
+	ctx context.Context, first tcell.Event, events <-chan tcell.Event,
+) (quit, closed bool) {
 	for event := first; ; {
 		if quit, closed := r.handle(event); quit {
 			return true, closed
 		}
+		if ctx.Err() != nil {
+			return true, false
+		}
 		select {
-		case event = <-events:
+		case next, open := <-events:
+			if !open {
+				r.end()
+				return true, true
+			}
+			event = next
 		default:
 			return false, false
 		}
