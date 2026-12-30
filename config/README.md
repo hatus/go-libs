@@ -36,9 +36,11 @@ func main() {
 ## Limites
 
 - O schema vem de quem chama; chave desconhecida é ignorada com aviso.
+- O nome do arquivo é simples: vazio, `.`, `..` e nomes com separador são
+  recusados.
 - Gravações simultâneas não são coordenadas: vale a última.
-- Links simbólicos são seguidos; o diretório e o nome do arquivo precisam vir de
-  fonte confiável.
+- Links simbólicos são seguidos; o diretório precisa vir de fonte confiável.
+- `Values` entra em panic com uma chave fora do schema.
 
 ## Plataformas
 

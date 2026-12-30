@@ -4,6 +4,10 @@
 // O merge é por chave. Valor ausente fica no padrão; valor inválido é ignorado
 // com um aviso; chave desconhecida é ignorada com aviso. Os avisos são
 // devolvidos, não impressos: quem chama decide quando mostrá-los.
+//
+// O nome de um arquivo é simples, sem separador de caminho. O diretório é
+// confiável: links simbólicos são seguidos, para ler e para gravar. Gravações
+// simultâneas não são coordenadas: vale a última.
 package config
 
 import (
@@ -44,7 +48,8 @@ type Field struct {
 	Match    *regexp.Regexp // só para String
 }
 
-// Values é a configuração pronta, indexada pelo caminho pontuado.
+// Values é a configuração pronta, indexada pelo caminho pontuado. Os acessores
+// entram em panic com uma chave fora do schema ou de outro Kind.
 type Values map[string]any
 
 // Int devolve o valor de uma chave Int do schema.
@@ -57,20 +62,28 @@ func (v Values) Bool(key string) bool { return v[key].(bool) }
 func (v Values) Text(key string) string { return v[key].(string) }
 
 // Load lê <dir>/<name>.yaml de cada nome, em ordem, sobre os padrões de schema;
-// o arquivo lido depois vence, chave a chave. dir vazio não lê nada e nomes vazios
-// são pulados. Se uma chave se repete no schema, vale a última definição.
+// o arquivo lido depois vence, chave a chave. dir vazio não lê nada. Um nome
+// vazio, ".", ".." ou com separador de caminho é ignorado com um aviso. Se uma
+// chave se repete no schema, vale a última definição.
 func Load(dir string, names []string, schema []Field) (Values, []string) {
 	builder := newLoader(schema)
 	if dir == "" {
 		return builder.values, nil
 	}
 	for _, name := range names {
-		if name != "" {
-			builder.file = filepath.Join(dir, name+".yaml")
-			builder.read()
+		if !isSimpleName(name) {
+			builder.warnings = append(builder.warnings, fmt.Sprintf("nome de config inválido %q, ignorado", name))
+			continue
 		}
+		builder.file = filepath.Join(dir, name+".yaml")
+		builder.read()
 	}
 	return builder.values, builder.warnings
+}
+
+// isSimpleName diz se name serve de nome de arquivo sem sair do diretório.
+func isSimpleName(name string) bool {
+	return name != "" && name != "." && name != ".." && !strings.ContainsRune(name, filepath.Separator)
 }
 
 // newLoader começa dos padrões de schema.
@@ -147,16 +160,39 @@ func (l *loader) merge(node *yaml.Node, prefix string) {
 			if parsed, ok := parse(field, value); ok {
 				l.values[path] = parsed
 			} else {
-				l.warn("valor inválido em '%s' (%s), usando o padrão (%v)", path, show(value), field.Default)
+				l.warn("valor inválido em '%s' (%s), %s", path, show(value), l.inEffect(field))
 			}
 		case !l.isGroup(path):
 			l.warn("chave desconhecida '%s', ignorada", path)
 		case value.Kind != yaml.MappingNode:
-			l.warn("'%s' deveria ser um mapa, usando o padrão", path)
+			if l.isDefault(path + ".") {
+				l.warn("'%s' deveria ser um mapa, usando o padrão", path)
+			} else {
+				l.warn("'%s' deveria ser um mapa, ignorado", path)
+			}
 		default:
 			l.merge(value, path+".")
 		}
 	}
+}
+
+// inEffect descreve o valor que continua valendo para field: o padrão ou o de um
+// arquivo lido antes.
+func (l *loader) inEffect(field Field) string {
+	if value := l.values[field.Key]; value != field.Default {
+		return fmt.Sprintf("continua valendo %v", value)
+	}
+	return fmt.Sprintf("usando o padrão (%v)", field.Default)
+}
+
+// isDefault diz se todas as chaves do grupo prefix ainda estão no padrão.
+func (l *loader) isDefault(prefix string) bool {
+	for key, field := range l.fields {
+		if strings.HasPrefix(key, prefix) && l.values[key] != field.Default {
+			return false
+		}
+	}
+	return true
 }
 
 func (l *loader) isGroup(path string) bool {
