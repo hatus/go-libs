@@ -180,7 +180,7 @@ func SettingsBox(canvas canvas.Canvas, settings *Settings) {
 	visible := max(min(len(settings.Rows), rows-2-extra), 1)
 	settings.scroll(visible)
 
-	x, y, width, height := openPanel(canvas, Area{}, size.width, visible+extra+2, "Configurações", Title)
+	x, y, width, height := openPanel(canvas, Area{}, size.width, visible+extra+2, "Configurações", Title())
 	out := &writer{
 		canvas: canvas, x: x, left: x + 1 + size.padding, width: width, inner: size.inner,
 		line: y + 1, bottom: y + height - 1, hasRules: shown.hasRules,
@@ -226,10 +226,10 @@ type info struct {
 }
 
 func (s *Settings) info(width int) info {
-	text := info{statusStyle: Title}
+	text := info{statusStyle: Title()}
 	status := s.Note
 	if s.Error != "" {
-		status, text.statusStyle = s.Error, alert
+		status, text.statusStyle = s.Error, alert()
 	}
 	if status != "" {
 		text.status = wrap(status, width)
@@ -247,7 +247,7 @@ func (i info) draw(out *writer) {
 	}
 	out.rule()
 	for _, text := range i.hint {
-		out.put(text, Dim)
+		out.put(text, Dim())
 	}
 	for _, text := range i.status {
 		out.put(text, i.statusStyle)
@@ -309,7 +309,7 @@ func (w *writer) put(text string, style tcell.Style) {
 // rule separa os blocos, quando o layout tem separadores.
 func (w *writer) rule() {
 	if w.hasRules && w.line < w.bottom {
-		w.canvas.Text(w.x, w.line, "├"+strings.Repeat("─", w.width-2)+"┤", Border)
+		w.canvas.Text(w.x, w.line, "├"+strings.Repeat("─", w.width-2)+"┤", Border())
 		w.line++
 	}
 }
@@ -326,13 +326,13 @@ func (s *Settings) drawList(out *writer, visible int, size geometry) {
 		index := s.offset + i
 		style, marker := tcell.StyleDefault, "  "
 		if index == s.cursor {
-			style, marker = Selected, "▸ "
+			style, marker = Selected(), "▸ "
 		}
 		if i == 0 && s.offset > 0 {
-			out.canvas.Put(out.x+out.width-1, out.line, "▲", Title)
+			out.canvas.Put(out.x+out.width-1, out.line, "▲", Title())
 		}
 		if i == visible-1 && s.offset+visible < len(s.Rows) {
-			out.canvas.Put(out.x+out.width-1, out.line, "▼", Title)
+			out.canvas.Put(out.x+out.width-1, out.line, "▼", Title())
 		}
 		out.put(s.rowText(s.Rows[index], marker, size), style)
 	}

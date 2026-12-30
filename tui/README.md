@@ -62,6 +62,8 @@ func main() {
 - O módulo não abre o terminal nem captura sinais: isso é do aplicativo.
 - Todo texto é de uma coluna por caractere (sem emoji nem CJK).
 - `tcell.Screen` e `tcell.Style` fazem parte do contrato.
+- O texto desenhado não é filtrado: para conteúdo de fonte externa, abra a tela
+  com `tcell.OptSanitizeContent(true)`.
 
 ## Plataformas
 
