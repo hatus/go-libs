@@ -18,7 +18,7 @@ Nenhum módulo depende de outro. Quem usa só `sound` não leva tcell nem yaml.
 
 ## Instalação e suporte
 
-Requer Go 1.26 ou mais novo. Depois da primeira release:
+Requer Go 1.26 ou mais novo. Para instalar um módulo publicado:
 
 ```bash
 go get github.com/hatus/go-libs/<módulo>@latest

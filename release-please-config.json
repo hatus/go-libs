@@ -59,6 +59,8 @@
   }
 ],
   "packages": {
-    "sound": { "component": "sound" }
+    "sound": { "component": "sound" },
+    "config": { "component": "config" },
+    "tui": { "component": "tui" }
   }
 }
