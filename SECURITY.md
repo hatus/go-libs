@@ -13,8 +13,7 @@ impacto que você observou. Não envie senhas, tokens nem dados pessoais.
 
 ## Versões com suporte
 
-Só a última versão minor de cada módulo recebe correções de segurança. Ainda não há
-versão publicada.
+Só a última versão minor de cada módulo publicado recebe correções de segurança.
 
 ## O que esperar
 
