@@ -10,8 +10,6 @@ Peças de tela de um aplicativo de terminal sobre o tcell.
 | `tui/runloop` | laço de eventos de uma tela numa só goroutine |
 | `tui/screentest` | terminal simulado e capturas de tela para testes |
 
-> Ainda sem versão publicada.
-
 ```go
 package main
 
