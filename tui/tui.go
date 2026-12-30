@@ -10,7 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/gdamore/tcell/v3"
-	"github.com/hatus/cli-kit/canvas"
+	"github.com/hatus/go-libs/tui/canvas"
 )
 
 // Estilos comuns às telas. São de leitura: reatribuí-los muda todas as telas do

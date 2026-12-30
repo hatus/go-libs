@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hatus/cli-kit/input"
+	"github.com/hatus/go-libs/tui/input"
 )
 
 func sample() *Settings {

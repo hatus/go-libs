@@ -7,7 +7,7 @@ import (
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/vt"
 
-	"github.com/hatus/cli-kit/screentest"
+	"github.com/hatus/go-libs/tui/screentest"
 )
 
 const apple = "🍎"

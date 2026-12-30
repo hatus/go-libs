@@ -3,7 +3,7 @@ package xdg_test
 import (
 	"testing"
 
-	"github.com/hatus/cli-kit/xdg"
+	"github.com/hatus/go-libs/config/xdg"
 )
 
 func TestDirs(t *testing.T) {

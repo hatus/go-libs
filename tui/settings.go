@@ -7,8 +7,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/gdamore/tcell/v3"
-	"github.com/hatus/cli-kit/canvas"
-	"github.com/hatus/cli-kit/input"
+	"github.com/hatus/go-libs/tui/canvas"
+	"github.com/hatus/go-libs/tui/input"
 )
 
 // SettingKind é o controle de uma linha das configurações.

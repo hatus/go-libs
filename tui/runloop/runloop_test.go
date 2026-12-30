@@ -8,8 +8,8 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 
-	"github.com/hatus/cli-kit/input"
-	"github.com/hatus/cli-kit/screentest"
+	"github.com/hatus/go-libs/tui/input"
+	"github.com/hatus/go-libs/tui/screentest"
 )
 
 // fakeSession anota o que o laço chama, na ordem.

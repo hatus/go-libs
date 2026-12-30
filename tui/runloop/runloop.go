@@ -8,7 +8,7 @@ import (
 
 	"github.com/gdamore/tcell/v3"
 
-	"github.com/hatus/cli-kit/input"
+	"github.com/hatus/go-libs/tui/input"
 )
 
 // Session é o que o laço precisa de uma tela em andamento.
