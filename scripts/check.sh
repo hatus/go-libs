@@ -29,7 +29,7 @@ check_boundaries() {
   local module="$1" deps direct dep
   deps="$(go list -deps -test -f '{{.ImportPath}}' ./...)" || return 1
   if grep '^github\.com/hatus/' <<<"$deps" |
-    grep -Ev "^github\.com/hatus/go-libs/$module([/. ]|$)"; then
+    grep -Ev "^github\.com/hatus/go-libs/$module(_test)?([/. ]|$)"; then
     echo "$module importa código de fora do próprio módulo" >&2
     return 1
   fi
