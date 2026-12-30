@@ -13,16 +13,24 @@ import (
 	"github.com/hatus/go-libs/tui/canvas"
 )
 
-// Estilos comuns às telas. São de leitura: reatribuí-los muda todas as telas do
-// programa.
-var (
-	Border   = tcell.StyleDefault.Foreground(tcell.PaletteColor(245))
-	Title    = tcell.StyleDefault.Foreground(tcell.PaletteColor(220)).Bold(true)
-	Dim      = tcell.StyleDefault.Foreground(tcell.PaletteColor(244))
-	Selected = tcell.StyleDefault.Foreground(tcell.PaletteColor(0)).Background(tcell.PaletteColor(114)).Bold(true)
+// Border é o estilo das molduras.
+func Border() tcell.Style { return foreground(245) }
 
-	alert = tcell.StyleDefault.Foreground(tcell.PaletteColor(167)).Bold(true)
-)
+// Title é o estilo dos títulos.
+func Title() tcell.Style { return foreground(220).Bold(true) }
+
+// Dim é o estilo do texto secundário.
+func Dim() tcell.Style { return foreground(244) }
+
+// Selected é o estilo do item em destaque.
+func Selected() tcell.Style { return foreground(0).Background(tcell.PaletteColor(114)).Bold(true) }
+
+// alert é o estilo dos avisos de erro.
+func alert() tcell.Style { return foreground(167).Bold(true) }
+
+func foreground(color int) tcell.Style {
+	return tcell.StyleDefault.Foreground(tcell.PaletteColor(color))
+}
 
 // Textos que se repetem nos rodapés.
 const (
@@ -48,11 +56,11 @@ func (a Area) Cols(canvas canvas.Canvas) int {
 // Frame desenha uma moldura de cantos arredondados.
 func Frame(canvas canvas.Canvas, x, y, width, height int) {
 	edge := strings.Repeat("─", max(width-2, 0))
-	canvas.Text(x, y, "╭"+edge+"╮", Border)
-	canvas.Text(x, y+height-1, "╰"+edge+"╯", Border)
+	canvas.Text(x, y, "╭"+edge+"╮", Border())
+	canvas.Text(x, y+height-1, "╰"+edge+"╯", Border())
 	for row := y + 1; row < y+height-1; row++ {
-		canvas.Put(x, row, "│", Border)
-		canvas.Put(x+width-1, row, "│", Border)
+		canvas.Put(x, row, "│", Border())
+		canvas.Put(x+width-1, row, "│", Border())
 	}
 }
 
@@ -67,9 +75,9 @@ func TooSmall(canvas canvas.Canvas, needCols, needRows int, extra ...Hint) {
 		fmt.Sprintf("Atual %dx%d", cols, rows),
 	}
 	for i, text := range texts[:max(min(len(texts), rows-1), 0)] {
-		style := Dim
+		style := Dim()
 		if i == 0 {
-			style = Title
+			style = Title()
 		}
 		text = clip(text, cols)
 		canvas.Text((cols-utf8.RuneCountInString(text))/2, i, text, style)
@@ -94,8 +102,8 @@ func Hints(canvas canvas.Canvas, x, y, width int, hints []Hint) {
 			return
 		}
 		used += gap
-		canvas.Text(x+used, y, hint.Key, Title)
-		canvas.Text(x+used+utf8.RuneCountInString(hint.Key)+1, y, hint.Label, Dim)
+		canvas.Text(x+used, y, hint.Key, Title())
+		canvas.Text(x+used+utf8.RuneCountInString(hint.Key)+1, y, hint.Label, Dim())
 		used += size
 	}
 }
