@@ -132,7 +132,10 @@ func Choose(
 		select {
 		case <-ctx.Done():
 			return menu.Selected, false
-		case event := <-screen.EventQ():
+		case event, open := <-screen.EventQ():
+			if !open {
+				return menu.Selected, false
+			}
 			if _, ok := event.(*tcell.EventResize); ok {
 				screen.Sync()
 				continue
