@@ -33,8 +33,10 @@ func TestInvalidNamesAreRefused(t *testing.T) {
 			if values.Int("n") != 1 || len(warnings) != 1 {
 				t.Errorf("Load(%q) = %v, %q; quero o padrão e um aviso", name, values, warnings)
 			}
-			if err := config.Save(dir, name, contractSchema, config.Values{"n": 2}); err == nil {
-				t.Errorf("Save(%q) sem erro", name)
+			for _, changes := range []config.Values{{"n": 2}, {}, nil} {
+				if err := config.Save(dir, name, contractSchema, changes); err == nil {
+					t.Errorf("Save(%q, %v) sem erro", name, changes)
+				}
 			}
 			if data, err := os.ReadFile(reached); err != nil || string(data) != "n: 7\n" {
 				t.Errorf("Save(%q) mexeu no arquivo: %q, %v", name, data, err)

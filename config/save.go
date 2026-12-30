@@ -22,10 +22,10 @@ import (
 // Save grava em <dir>/<name>.yaml as chaves de changes e só elas: gravar tudo
 // congelaria os padrões no arquivo. Comentários e o resto do arquivo ficam como
 // estavam. Um arquivo que não é um mapa YAML não é tocado. Um link simbólico
-// continua link, e quem muda é o alvo. Com o que gravar, dir vazio é erro, e
-// name vazio, ".", ".." ou com separador de caminho também.
+// continua link, e quem muda é o alvo. name vazio, ".", ".." ou com separador
+// de caminho é erro, mesmo sem o que gravar; dir vazio é erro quando há.
 func Save(dir, name string, schema []Field, changes Values) error {
-	if len(changes) == 0 {
+	if len(changes) == 0 && isSimpleName(name) {
 		return nil
 	}
 	if dir == "" || name == "" {
