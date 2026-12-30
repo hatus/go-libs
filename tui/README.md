@@ -8,7 +8,7 @@ Peças de tela de um aplicativo de terminal sobre o tcell.
 | `tui/canvas` | escrita de células, com a regra dos glifos largos |
 | `tui/input` | eventos do tcell traduzidos em teclas, foco e fim da tela |
 | `tui/runloop` | laço de eventos de uma tela numa só goroutine |
-| `tui/screentest` | terminal simulado para testes |
+| `tui/screentest` | terminal simulado e capturas de tela para testes |
 
 > Ainda sem versão publicada.
 
@@ -62,6 +62,8 @@ func main() {
 - O módulo não abre o terminal nem captura sinais: isso é do aplicativo.
 - Todo texto é de uma coluna por caractere (sem emoji nem CJK).
 - `tcell.Screen` e `tcell.Style` fazem parte do contrato.
+- O texto desenhado não é filtrado: para conteúdo de fonte externa, abra a tela
+  com `tcell.OptSanitizeContent(true)`.
 
 ## Plataformas
 

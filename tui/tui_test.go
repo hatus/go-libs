@@ -64,7 +64,7 @@ func TestTinyScreensDoNotPanic(t *testing.T) {
 			DrawFirstFit(target, area, Dialog{Sections: [][]Row{{Say("texto")}}})
 		}
 		TooSmall(target, 22, 12)
-		DrawMenu(target, Menu{Title: "menu", Verb: "abre", Items: []Item{{"snake", "cobrinha"}}})
+		drawMenu(target, Menu{Title: "menu", Verb: "abre", Items: []Item{{"snake", "cobrinha"}}})
 		SettingsBox(target, sample())
 	}
 }
@@ -72,14 +72,14 @@ func TestTinyScreensDoNotPanic(t *testing.T) {
 func TestMenu(t *testing.T) {
 	target := newCanvas(t, 60, 12)
 	items := []Item{{"snake", "cobrinha"}, {"outro", ""}}
-	DrawMenu(target, Menu{Title: "games", Verb: "joga", Items: items, Selected: 1})
+	drawMenu(target, Menu{Title: "games", Verb: "joga", Items: items, Selected: 1})
 	match(t, target, `games[\s\S]*snake +cobrinha[\s\S]*outro[\s\S]*↑↓ escolhe +Enter/→ joga +1-9 direto +q/Esc sai`, "itens")
 
 	selected := 0
 	cols, rows := target.Size()
 	for y := range rows {
 		for x := range cols {
-			if _, style, _ := target.At(x, y); style == Selected {
+			if _, style, _ := target.At(x, y); style == Selected() {
 				selected++
 			}
 		}
@@ -96,22 +96,22 @@ func TestMenuKey(t *testing.T) {
 		ev       input.Event
 		selected int
 		want     int
-		choice   Choice
+		choice   menuChoice
 	}{
-		{"cima dá a volta", input.Event{Kind: input.Up}, 0, 2, Choosing},
-		{"baixo dá a volta", input.Event{Kind: input.Down}, 2, 0, Choosing},
-		{"enter", input.Event{Kind: input.Enter}, 1, 1, Chosen},
-		{"direita", input.Event{Kind: input.Right}, 1, 1, Chosen},
-		{"dígito", input.Event{Kind: input.Char, Rune: '3'}, 0, 2, Chosen},
-		{"dígito sem item", input.Event{Kind: input.Char, Rune: '4'}, 1, 1, Choosing},
-		{"zero", input.Event{Kind: input.Char, Rune: '0'}, 1, 1, Choosing},
-		{"q", input.Event{Kind: input.Quit}, 1, 1, Cancelled},
-		{"ctrl+c", input.Event{Kind: input.Interrupt}, 1, 1, Cancelled},
-		{"esc", input.Event{Kind: input.Esc}, 1, 1, Cancelled},
-		{"eof", input.Event{Kind: input.EOF}, 1, 1, Cancelled},
-		{"outro", input.Event{Kind: input.Custom}, 1, 1, Choosing},
+		{"cima dá a volta", input.Event{Kind: input.Up}, 0, 2, choosing},
+		{"baixo dá a volta", input.Event{Kind: input.Down}, 2, 0, choosing},
+		{"enter", input.Event{Kind: input.Enter}, 1, 1, chosen},
+		{"direita", input.Event{Kind: input.Right}, 1, 1, chosen},
+		{"dígito", input.Event{Kind: input.Char, Rune: '3'}, 0, 2, chosen},
+		{"dígito sem item", input.Event{Kind: input.Char, Rune: '4'}, 1, 1, choosing},
+		{"zero", input.Event{Kind: input.Char, Rune: '0'}, 1, 1, choosing},
+		{"q", input.Event{Kind: input.Quit}, 1, 1, cancelled},
+		{"ctrl+c", input.Event{Kind: input.Interrupt}, 1, 1, cancelled},
+		{"esc", input.Event{Kind: input.Esc}, 1, 1, cancelled},
+		{"eof", input.Event{Kind: input.EOF}, 1, 1, cancelled},
+		{"outro", input.Event{Kind: input.Custom}, 1, 1, choosing},
 	} {
-		got, choice := MenuKey(tc.ev, tc.selected, 3)
+		got, choice := menuKey(tc.ev, tc.selected, 3)
 		if got != tc.want || choice != tc.choice {
 			t.Errorf("%s: %d e %d, quero %d e %d", tc.name, got, choice, tc.want, tc.choice)
 		}
@@ -120,7 +120,7 @@ func TestMenuKey(t *testing.T) {
 
 func TestMenuVerb(t *testing.T) {
 	target := newCanvas(t, 60, 12)
-	DrawMenu(target, Menu{Title: "tools", Verb: "abre", Items: []Item{{"pomodoro", "foco"}}})
+	drawMenu(target, Menu{Title: "tools", Verb: "abre", Items: []Item{{"pomodoro", "foco"}}})
 	match(t, target, `Enter/→ abre`, "verbo")
 }
 

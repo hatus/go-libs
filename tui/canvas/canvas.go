@@ -30,7 +30,8 @@ func (c Canvas) At(x, y int) (string, tcell.Style, int) {
 	return c.screen.Get(x, y)
 }
 
-// Put escreve um glifo de uma coluna.
+// Put escreve um glifo de uma coluna. O glifo não é filtrado: para texto de
+// fonte externa, abra a tela com tcell.OptSanitizeContent(true).
 func (c Canvas) Put(x, y int, glyph string, style tcell.Style) {
 	cols, rows := c.screen.Size()
 	if x < 0 || y < 0 || x >= cols || y >= rows {
@@ -46,7 +47,7 @@ func (c Canvas) Put(x, y int, glyph string, style tcell.Style) {
 }
 
 // Wide escreve um glifo de duas colunas (emoji). Sem a segunda coluna, vira
-// espaço.
+// espaço. Como em Put, o glifo não é filtrado: veja tcell.OptSanitizeContent.
 func (c Canvas) Wide(x, y int, glyph string, style tcell.Style) {
 	if x < 0 {
 		return

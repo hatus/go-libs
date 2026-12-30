@@ -202,7 +202,7 @@ func (c columns) draw(canvas canvas.Canvas, item Row, left, line int) {
 	}
 	start := left + (c.inner-c.block)/2
 	labelWidth := c.inner - c.keys - c.gap
-	canvas.Text(start, line, clip(item.Key, c.inner), Title)
+	canvas.Text(start, line, clip(item.Key, c.inner), Title())
 	canvas.Text(start+c.keys+c.gap, line, clipEllipsis(item.label(labelWidth), labelWidth), item.Style)
 }
 

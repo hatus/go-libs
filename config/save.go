@@ -22,14 +22,17 @@ import (
 // Save grava em <dir>/<name>.yaml as chaves de changes e só elas: gravar tudo
 // congelaria os padrões no arquivo. Comentários e o resto do arquivo ficam como
 // estavam. Um arquivo que não é um mapa YAML não é tocado. Um link simbólico
-// continua link, e quem muda é o alvo. Com o que gravar, dir ou name vazio é
-// erro.
+// continua link, e quem muda é o alvo. name vazio, ".", ".." ou com separador
+// de caminho é erro, mesmo sem o que gravar; dir vazio é erro quando há.
 func Save(dir, name string, schema []Field, changes Values) error {
-	if len(changes) == 0 {
+	if len(changes) == 0 && isSimpleName(name) {
 		return nil
 	}
 	if dir == "" || name == "" {
 		return errors.New("diretório ou nome da config vazio, nada gravado")
+	}
+	if !isSimpleName(name) {
+		return fmt.Errorf("nome de config inválido %q, nada gravado", name)
 	}
 	path := filepath.Join(dir, name+".yaml")
 	if err := save(path, schema, changes); err != nil {

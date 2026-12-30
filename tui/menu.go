@@ -31,8 +31,8 @@ func menuKeys(verb string) []Hint {
 	return []Hint{{Key: "↑↓", Label: "escolhe"}, {Key: "Enter/→", Label: verb}, {Key: "1-9", Label: "direto"}, {Key: "q/Esc", Label: leaveLabel}}
 }
 
-// DrawMenu desenha o menu no meio da tela.
-func DrawMenu(canvas canvas.Canvas, menu Menu) {
+// drawMenu desenha o menu no meio da tela.
+func drawMenu(canvas canvas.Canvas, menu Menu) {
 	cols, rows := canvas.Size()
 	texts, longest := menuTexts(menu.Items)
 	keys := menuKeys(menu.Verb)
@@ -45,7 +45,7 @@ func DrawMenu(canvas canvas.Canvas, menu Menu) {
 	if len(menu.Items)+5 > rows { // lista, linha em branco, atalhos e moldura
 		margin = 0
 	}
-	x, y, width, height := openPanel(canvas, Area{}, width, len(menu.Items)+3+3*margin, menu.Title, Title)
+	x, y, width, height := openPanel(canvas, Area{}, width, len(menu.Items)+3+3*margin, menu.Title, Title())
 	left, inner := x+1+padding, max(width-2-2*padding, 1)
 	line := y + 1 + margin
 	for i, text := range texts {
@@ -54,7 +54,7 @@ func DrawMenu(canvas canvas.Canvas, menu Menu) {
 		}
 		style := tcell.StyleDefault
 		if i == menu.Selected {
-			style = Selected
+			style = Selected()
 		}
 		// largura igual em todas as linhas: a faixa do selecionado fica inteira
 		text = clipEllipsis(text, min(longest, inner))
@@ -86,35 +86,35 @@ func menuHints(canvas canvas.Canvas, left, line, inner int, keys []Hint) {
 	Hints(canvas, left+max(inner-HintsWidth(keys, inner), 0)/2, line, inner, keys)
 }
 
-// Choice é o efeito de um evento sobre o menu.
-type Choice int
+// menuChoice é o efeito de um evento sobre o menu.
+type menuChoice int
 
 // Efeitos.
 const (
-	Choosing Choice = iota
-	Chosen
-	Cancelled
+	choosing menuChoice = iota
+	chosen
+	cancelled
 )
 
-// MenuKey aplica um evento a um menu de count itens e devolve o item
+// menuKey aplica um evento a um menu de count itens e devolve o item
 // selecionado depois dele. As setas dão a volta, e os dígitos escolhem direto.
 // count precisa ser maior que zero.
-func MenuKey(event input.Event, selected, count int) (int, Choice) {
+func menuKey(event input.Event, selected, count int) (int, menuChoice) {
 	switch event.Kind {
 	case input.Quit, input.Interrupt, input.Esc, input.EOF:
-		return selected, Cancelled
+		return selected, cancelled
 	case input.Enter, input.Right:
-		return selected, Chosen
+		return selected, chosen
 	case input.Up:
-		return (selected + count - 1) % count, Choosing
+		return (selected + count - 1) % count, choosing
 	case input.Down:
-		return (selected + 1) % count, Choosing
+		return (selected + 1) % count, choosing
 	case input.Char:
 		if digit := int(event.Rune - '0'); digit >= 1 && digit <= min(count, 9) {
-			return digit - 1, Chosen
+			return digit - 1, chosen
 		}
 	}
-	return selected, Choosing
+	return selected, choosing
 }
 
 // Choose mostra o menu na tela e devolve o item escolhido; false se a pessoa
@@ -127,12 +127,15 @@ func Choose(
 	target := canvas.New(screen)
 	for {
 		target.Clear()
-		DrawMenu(target, menu)
+		drawMenu(target, menu)
 		screen.Show()
 		select {
 		case <-ctx.Done():
 			return menu.Selected, false
-		case event := <-screen.EventQ():
+		case event, open := <-screen.EventQ():
+			if !open {
+				return menu.Selected, false
+			}
 			if _, ok := event.(*tcell.EventResize); ok {
 				screen.Sync()
 				continue
@@ -141,12 +144,12 @@ func Choose(
 			if !ok {
 				continue
 			}
-			var choice Choice
-			menu.Selected, choice = MenuKey(translated, menu.Selected, len(menu.Items))
+			var choice menuChoice
+			menu.Selected, choice = menuKey(translated, menu.Selected, len(menu.Items))
 			switch choice {
-			case Chosen:
+			case chosen:
 				return menu.Selected, true
-			case Cancelled:
+			case cancelled:
 				return menu.Selected, false
 			}
 		}

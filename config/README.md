@@ -19,7 +19,11 @@ import (
 
 func main() {
 	schema := []config.Field{{Key: "speed.start", Kind: config.Int, Default: 5, Min: 1, Max: 10}}
-	dir := xdg.ConfigDir("meu-app") // ~/.config/meu-app
+	dir, err := xdg.ConfigDir("meu-app") // ~/.config/meu-app
+	if err != nil {
+		// sem diretório, Load fica nos padrões e Save devolve erro
+		fmt.Fprintln(os.Stderr, err)
+	}
 
 	values, warnings := config.Load(dir, []string{"app"}, schema)
 	for _, warning := range warnings {
@@ -36,10 +40,14 @@ func main() {
 ## Limites
 
 - O schema vem de quem chama; chave desconhecida é ignorada com aviso.
+- O nome do arquivo é simples: vazio, `.`, `..` e nomes com separador são
+  recusados.
 - Gravações simultâneas não são coordenadas: vale a última.
-- Links simbólicos são seguidos; o diretório e o nome do arquivo precisam vir de
-  fonte confiável.
+- Links simbólicos são seguidos; o diretório precisa vir de fonte confiável.
+- `Values` entra em panic com uma chave fora do schema.
 
 ## Plataformas
 
-macOS e Linux. `XDG_CONFIG_HOME` e `XDG_DATA_HOME` valem nos dois.
+macOS e Linux. `XDG_CONFIG_HOME` e `XDG_DATA_HOME` valem nos dois, se forem
+caminhos absolutos; senão vale `$HOME`. Sem nenhum dos dois absoluto, `ConfigDir`
+e `DataDir` devolvem erro.
