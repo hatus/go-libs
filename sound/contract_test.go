@@ -30,6 +30,22 @@ func TestVolumeIsClamped(t *testing.T) {
 	}
 }
 
+func TestEmptyDirRingsTheBell(t *testing.T) {
+	bells := 0
+	player := newPlayer(Options{Volume: 50, Beep: func() { bells++ }}, deps{
+		goos:     "linux",
+		lookPath: func(name string) (string, error) { return name, nil },
+		start: func([]string) (process, error) {
+			t.Error("o player não deveria abrir")
+			return finished(nil), nil
+		},
+	})
+	player.Play("a")
+	if bells != 1 {
+		t.Errorf("sinos = %d, quero 1", bells)
+	}
+}
+
 func TestPlayWithoutCallbacks(t *testing.T) {
 	broken := errors.New("quebrado")
 	start := func(err error) func([]string) (process, error) {
