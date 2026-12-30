@@ -179,14 +179,14 @@ func TestLastDefinitionWins(t *testing.T) {
 func TestLoadSkipsEmptyDirAndNames(t *testing.T) {
 	dir := t.TempDir()
 	writeYAML(t, filepath.Join(dir, ".yaml"), "wrap: true\n")
-	for name, load := range map[string]func() (Values, []string){
-		"dir vazio":  func() (Values, []string) { return Load("", names, schema) },
-		"nome vazio": func() (Values, []string) { return Load(dir, []string{""}, schema) },
-	} {
-		got, warnings := load()
-		if !maps.Equal(got, defaults) || len(warnings) != 0 {
-			t.Errorf("%s: %v, avisos %q", name, got, warnings)
-		}
+	got, warnings := Load("", names, schema)
+	if !maps.Equal(got, defaults) || len(warnings) != 0 {
+		t.Errorf("dir vazio: %v, avisos %q", got, warnings)
+	}
+	got, warnings = Load(dir, []string{""}, schema)
+	want := []string{`nome de config inválido "", ignorado`}
+	if !maps.Equal(got, defaults) || !slices.Equal(warnings, want) {
+		t.Errorf("nome vazio: %v, avisos %q", got, warnings)
 	}
 }
 
