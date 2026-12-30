@@ -1,5 +1,8 @@
 // Package sound toca arquivos .wav com o player do sistema; sem ele ou sem o
 // arquivo, toca o sino do terminal.
+//
+// O player é um programa externo, achado no PATH no Linux: afplay no macOS;
+// pw-play, paplay ou aplay no Linux. O aplay não ajusta o volume.
 package sound
 
 import (
@@ -10,7 +13,8 @@ import (
 	"time"
 )
 
-// Effect é o nome de um som: o arquivo é <Dir>/<effect>.wav.
+// Effect é o nome de um som: o arquivo é <Dir>/<effect>.wav. É um nome simples,
+// sem separador de caminho, escolhido pelo programa: o pacote não o valida.
 type Effect string
 
 // SystemVolume toca sem argumento de volume, no volume do sistema.
@@ -26,11 +30,15 @@ type job struct {
 
 // Options é o que o aplicativo entrega para ter som.
 type Options struct {
-	Dir            string       // onde estão os .wav; vazio: só o sino
-	Volume         int          // de 0 (mudo, o valor zero) a 100, ou SystemVolume; fora disso não é validado
+	// Dir é onde estão os .wav; vazio: só o sino. Precisa vir de fonte
+	// confiável: o arquivo é entregue ao player como está, e um link é seguido.
+	Dir string
+	// Volume vai de 0 (mudo, o valor zero) a 100, ou SystemVolume. Abaixo de 0
+	// vale 0 e acima de 100 vale 100.
+	Volume         int
 	FailureMessage string       // o aviso mostrado quando o player falha
-	Beep           func()       // toca o sino do terminal; obrigatório
-	Warn           func(string) // recebe o aviso de falha, no máximo um; obrigatório
+	Beep           func()       // toca o sino do terminal; nil: sem sino
+	Warn           func(string) // recebe o aviso de falha, no máximo um; nil: sem aviso
 }
 
 // deps são as dependências que os testes trocam.
@@ -40,7 +48,8 @@ type deps struct {
 	start    func(argv []string) (process, error)
 }
 
-// Player toca os sons. Só uma goroutine pode usá-lo.
+// Player toca os sons. Só uma goroutine pode usá-lo. O valor zero não é
+// utilizável: crie com New.
 type Player struct {
 	volume         int
 	dir            string
@@ -53,14 +62,21 @@ type Player struct {
 	jobs           []*job
 }
 
-// New cria o tocador.
+// New cria o tocador. O valor zero de Options serve: um tocador mudo, porque o
+// volume é 0.
 func New(opts Options) *Player {
 	return newPlayer(opts, deps{goos: runtime.GOOS, lookPath: exec.LookPath, start: startCommand})
 }
 
 func newPlayer(opts Options, dependencies deps) *Player {
+	if opts.Beep == nil {
+		opts.Beep = func() {}
+	}
+	if opts.Warn == nil {
+		opts.Warn = func(string) {}
+	}
 	return &Player{
-		volume:         opts.Volume,
+		volume:         clampVolume(opts.Volume),
 		dir:            opts.Dir,
 		argv:           findPlayer(dependencies.goos, dependencies.lookPath),
 		start:          dependencies.start,
@@ -71,7 +87,15 @@ func newPlayer(opts Options, dependencies deps) *Player {
 }
 
 // SetVolume muda o volume dos próximos sons, como em Options.Volume; 0 emudece.
-func (p *Player) SetVolume(percent int) { p.volume = percent }
+func (p *Player) SetVolume(percent int) { p.volume = clampVolume(percent) }
+
+// clampVolume traz o volume para a faixa de 0 a 100; SystemVolume passa intacto.
+func clampVolume(percent int) int {
+	if percent == SystemVolume {
+		return percent
+	}
+	return min(max(percent, 0), 100)
+}
 
 // Play toca o som, sem esperar.
 func (p *Player) Play(effect Effect) {
