@@ -19,7 +19,11 @@ import (
 
 func main() {
 	schema := []config.Field{{Key: "speed.start", Kind: config.Int, Default: 5, Min: 1, Max: 10}}
-	dir := xdg.ConfigDir("meu-app") // ~/.config/meu-app
+	dir, err := xdg.ConfigDir("meu-app") // ~/.config/meu-app
+	if err != nil {
+		// sem diretório, Load fica nos padrões e Save devolve erro
+		fmt.Fprintln(os.Stderr, err)
+	}
 
 	values, warnings := config.Load(dir, []string{"app"}, schema)
 	for _, warning := range warnings {
@@ -44,4 +48,6 @@ func main() {
 
 ## Plataformas
 
-macOS e Linux. `XDG_CONFIG_HOME` e `XDG_DATA_HOME` valem nos dois.
+macOS e Linux. `XDG_CONFIG_HOME` e `XDG_DATA_HOME` valem nos dois, se forem
+caminhos absolutos; senão vale `$HOME`. Sem nenhum dos dois absoluto, `ConfigDir`
+e `DataDir` devolvem erro.
