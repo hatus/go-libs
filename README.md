@@ -3,8 +3,8 @@
 Bibliotecas Go para aplicativos de terminal no macOS e no Linux, um módulo por
 pasta.
 
-> **Ainda não há versão publicada.** Só versões com tag terão suporte: não
-> dependa de um commit sem tag, porque os contratos ainda vão mudar antes da primeira release de cada módulo.
+> **Só versões com tag têm suporte.** Não dependa de um commit sem tag: um módulo
+> ainda sem release pode mudar de contrato.
 
 ## Módulos
 

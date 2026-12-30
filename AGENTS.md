@@ -53,8 +53,11 @@ A single module: `cd <module> && GOWORK=off go test -race ./...`.
 - `feat(<module>)` and `fix(<module>)` only for a change visible in that
   module's contract, touching only its folder. Structure uses `refactor`, `ci`,
   `docs`, `build`, `test` or `chore`, which cut no release.
-- Nothing is published yet. Tags will be `<module>/vX.Y.Z`, created by the
-  release automation only; never tag by hand.
+- Tags are `<module>/vX.Y.Z`, created by the release automation only; never tag
+  by hand, and never edit a `CHANGELOG.md` or `.release-please-manifest.json`.
+- `release.yml` keeps one release PR per module listed in
+  `release-please-config.json`. A module enters that list only when its contract
+  is closed. The bot's PR needs a maintainer to approve its CI run.
 - `v0.x`: a breaking change bumps the minor and carries a migration note.
   Deprecate with `// Deprecated:` for at least one minor version. A bad version
   gets a `retract` and a fix release.
