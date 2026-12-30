@@ -27,8 +27,8 @@ go get github.com/hatus/go-libs/<módulo>@latest
 Têm suporte a última versão minor de cada módulo, no macOS e no Linux, sem prazo
 de resposta prometido. Falhas de segurança: veja [SECURITY.md](SECURITY.md).
 
-Os pacotes nasceram no [`cli-kit`](https://github.com/hatus/cli-kit), cujo
-histórico está aqui.
+Os pacotes nasceram no `cli-kit`, hoje descontinuado. O histórico dele até a
+`v0.4.0` está neste repositório.
 
 ## Contribuir
 
