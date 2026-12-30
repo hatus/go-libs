@@ -1,11 +1,13 @@
 version: 2
 updates:
   - package-ecosystem: gomod
-    directory: /
+    directories:
+      - /config
+      - /tui
     schedule:
       interval: weekly
     commit-message:
-      prefix: fix(deps)
+      prefix: build(deps)
     groups:
       gomod:
         patterns: ["*"]
