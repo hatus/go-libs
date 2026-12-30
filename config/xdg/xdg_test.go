@@ -9,7 +9,7 @@ import (
 func TestDirs(t *testing.T) {
 	tests := []struct {
 		name     string
-		dir      func(app string) string
+		dir      func(app string) (string, error)
 		variable string
 		value    string
 		want     string
@@ -23,8 +23,9 @@ func TestDirs(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv("HOME", "/home/ana")
 			t.Setenv(test.variable, test.value)
-			if got := test.dir("app"); got != test.want {
-				t.Errorf("diretório = %q, quero %q", got, test.want)
+			got, err := test.dir("app")
+			if err != nil || got != test.want {
+				t.Errorf("diretório = %q, %v; quero %q", got, err, test.want)
 			}
 		})
 	}
