@@ -1,37 +1,34 @@
-# cli-kit
+# go-libs
 
-Pacotes Go reutilizáveis para aplicativos de terminal no macOS e no Linux.
+Bibliotecas Go para aplicativos de terminal no macOS e no Linux, um módulo por
+pasta.
 
-> Versão 0.x: a API pública ainda pode mudar. Toda quebra sobe a versão minor e
-> traz uma nota de migração no changelog.
+> **Ainda não há versão publicada.** Só versões com tag terão suporte: não
+> dependa de um commit sem tag, porque os contratos ainda vão mudar antes da primeira release de cada módulo.
 
-## Pacotes
+## Módulos
 
-| Pacote | O que faz |
-|---|---|
-| [`canvas`](canvas) | escrita de células no tcell, com a regra dos glifos largos |
-| [`config`](config) | leitura de config YAML por schema e gravação que preserva comentários |
-| [`input`](input) | eventos do tcell traduzidos em teclas, foco e fim da tela |
-| [`runloop`](runloop) | laço de eventos de uma tela numa só goroutine |
-| [`screentest`](screentest) | terminal simulado para testes |
-| [`sound`](sound) | toca `.wav` com o player do sistema, com o sino como reserva |
-| [`tui`](tui) | moldura, caixas de diálogo, menu, configurações e rodapé de atalhos |
-| [`xdg`](xdg) | diretórios de configuração e de dados segundo o XDG |
+| Módulo | O que faz | Dependências |
+|---|---|---|
+| [`sound`](sound) | toca `.wav` com o player do sistema, com o sino como reserva | só a biblioteca padrão |
+| [`config`](config) | config YAML por schema, preservando comentários, e diretórios XDG | yaml |
+| [`tui`](tui) | desenho, teclado, laço de eventos, diálogos e terminal de teste | tcell |
 
-## Uso
+Nenhum módulo depende de outro. Quem usa só `sound` não leva tcell nem yaml.
 
-Requer Go 1.26 ou mais novo.
+## Instalação e suporte
+
+Requer Go 1.26 ou mais novo. Depois da primeira release:
 
 ```bash
-go get github.com/hatus/cli-kit@latest
+go get github.com/hatus/go-libs/<módulo>@latest
 ```
 
-```go
-import "github.com/hatus/cli-kit/xdg"
+Têm suporte a última versão minor de cada módulo, no macOS e no Linux, sem prazo
+de resposta prometido. Falhas de segurança: veja [SECURITY.md](SECURITY.md).
 
-config := xdg.ConfigDir("meu-app") // ~/.config/meu-app
-data := xdg.DataDir("meu-app")     // ~/.local/share/meu-app
-```
+Os pacotes nasceram no [`cli-kit`](https://github.com/hatus/cli-kit), cujo
+histórico está aqui.
 
 ## Contribuir
 

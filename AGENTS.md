@@ -4,46 +4,57 @@ Guidance for coding agents working in this repository.
 
 ## What this repo is
 
-`github.com/hatus/cli-kit`: reusable Go packages for terminal applications on
-macOS and Linux. A single module, no binaries. `games-cli` and `tools-cli` are
-consumers.
+`github.com/hatus/go-libs`: Go libraries for terminal applications on macOS and
+Linux, one module per folder and **no `go.mod` at the root**. No binaries.
+
+| Module | Packages | Direct dependencies |
+|---|---|---|
+| `sound` | `sound` | none |
+| `config` | `config`, `config/xdg` (standard library only, never imports `config`) | `go.yaml.in/yaml/v3` |
+| `tui` | `tui`, `tui/canvas`, `tui/input`, `tui/runloop`, `tui/screentest` | `github.com/gdamore/tcell/v3` |
 
 Documentation, code comments, commits and user-facing text are in Portuguese
 (Brazilian); identifiers are English. Commit only when the user asks.
 
 ## Hard rules
 
-- A package enters the kit only when two applications need it and it carries no
-  product rule.
-- The kit never imports an application and never reads an application's own
-  environment variables; differences come in as parameters.
-- No global state, no `init()` side effects. Do not start goroutines that a
-  caller cannot stop.
+- A module never imports another module of this repository, not even in tests.
+- A module never imports an application and never reads an application's own
+  environment variables. It offers the mechanism and returns errors or warnings;
+  keys, texts, sounds, output, signals and persistence belong to the caller.
+- No mutable exported state, no `init()` side effects. Do not start goroutines
+  that a caller cannot stop. A type that is not safe for concurrent use says so
+  in its doc comment.
 - The exported API is a contract. Keep it small; every exported identifier has a
-  doc comment. Do not break it without approval. Deprecate with `// Deprecated:`
-  for at least one minor version.
-- `go.mod` keeps the lowest Go version the dependencies allow (`go 1.26.0`), with
-  no `replace`.
+  doc comment. Do not break it without approval.
+- `go.mod` keeps `go 1.26.0`, with no `replace`.
+- A new module or an edge between modules needs the maintainer's decision
+  (`CONTRIBUTING.md`).
 
 ## Code conventions
 
 `golangci-lint run` must pass; never silence a linter without
 `//nolint:<linter> // <reason>`. Tests are table-driven where it helps and use
-only the standard library.
+only the standard library. Untrusted input needs a failing case.
 
 ## Commands
 
 ```bash
-go mod tidy -diff
-go vet ./...
-golangci-lint run
-go test -race ./...
-go build ./...
+bash scripts/check.sh                     # every module: tidy, vet, lint, race tests, build, boundaries
+bash scripts/consumer.sh <module>         # builds an outside consumer of this checkout
+shellcheck scripts/*.sh
 ```
 
-## Release
+A single module: `cd <module> && GOWORK=off go test -race ./...`.
 
-release-please runs on every push to `main`; merging its release PR creates the
-tag. Commits that add shared code are `feat:`, including the squash title. Never
-tag by hand nor edit `CHANGELOG.md` or `.release-please-manifest.json`. A bad
-version gets a `retract` in `go.mod` and a fix release.
+## Changes and releases
+
+- One module per pull request. The pull request title becomes the commit.
+- `feat(<module>)` and `fix(<module>)` only for a change visible in that
+  module's contract, touching only its folder. Structure uses `refactor`, `ci`,
+  `docs`, `build`, `test` or `chore`, which cut no release.
+- Nothing is published yet. Tags will be `<module>/vX.Y.Z`, created by the
+  release automation only; never tag by hand.
+- `v0.x`: a breaking change bumps the minor and carries a migration note.
+  Deprecate with `// Deprecated:` for at least one minor version. A bad version
+  gets a `retract` and a fix release.

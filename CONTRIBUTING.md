@@ -1,30 +1,38 @@
 # Contribuindo
 
-## Antes de propor um pacote
+Abra uma issue antes de propor um pacote ou uma quebra de API.
 
-Um código entra no `cli-kit` quando dois aplicativos precisam dele e ele não
-carrega regra de produto. Abra uma issue antes de acrescentar um pacote ou
-quebrar uma API.
+## Quando o código entra
+
+1. **Pacote compartilhado:** quando há um segundo consumidor real, ou o isolamento
+   vale por si, sem regra de produto.
+2. **Módulo novo:** com consumidor real, responsabilidade coesa e benefício
+   demonstrado de versão, dependência ou risco, registrado num texto curto com
+   nome, limites e consumidores.
+3. **Pacote novo** entra num módulo existente quando muda junto com ele.
+4. **Nome:** substantivo curto da responsabilidade. Nada de `kit`, `lib`,
+   `module`, `core`, `common`, `utils` ou nomes da biblioteca padrão.
+5. **Um módulo não depende de outro**, nem em teste.
+6. Nada de módulo vazio nem API sem consumidor.
+7. Módulo sem consumidor conhecido é depreciado, não apagado.
 
 ## Validação
 
 ```bash
-go mod tidy -diff
-go vet ./...
-golangci-lint run
-go test -race ./...
-go build ./...
+bash scripts/check.sh
+bash scripts/consumer.sh <módulo>
+shellcheck scripts/*.sh
 ```
 
 ## Commits e PRs
 
-Conventional Commits em português. A versão é calculada a partir deles:
+Um módulo por PR, com Conventional Commits em português; o título do PR vira o
+commit.
 
-- `feat:` acrescenta pacote ou funcionalidade (sobe a minor);
-- `fix:` corrige (sobe a patch);
-- `feat!:` ou `BREAKING CHANGE:` quebra a API (em 0.x, sobe a minor).
+- `feat(<módulo>):` acrescenta algo ao contrato do módulo (sobe a minor);
+- `fix(<módulo>):` corrige um comportamento visível (sobe a patch);
+- `feat(<módulo>)!:` quebra a API (em 0.x, sobe a minor);
+- `refactor`, `ci`, `docs`, `build`, `test` e `chore` não geram release.
 
-O título do PR também segue o padrão. `refactor:` não gera release.
-
-Não edite `CHANGELOG.md` nem `.release-please-manifest.json` e não crie tags à
-mão: o release-please cuida disso.
+Cada módulo terá versão, tag (`<módulo>/vX.Y.Z`) e changelog próprios, gerados
+pela automação. Não crie tags à mão.
