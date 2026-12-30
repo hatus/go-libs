@@ -4,8 +4,6 @@ Configuração em YAML por schema: padrões, depois os arquivos pedidos, em orde
 Ao gravar, muda só as chaves pedidas e preserva os comentários. O subpacote
 `xdg` resolve os diretórios do usuário.
 
-> Ainda sem versão publicada.
-
 ```go
 package main
 
