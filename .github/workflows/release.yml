@@ -1,0 +1,54 @@
+name: release
+
+# A cada push na main, o release-please abre ou atualiza um PR de release por
+# módulo com mudança visível. O merge do PR cria a tag <módulo>/vX.Y.Z e o
+# release. O consumidor roda aqui porque uma tag criada com GITHUB_TOKEN não
+# dispara outro workflow.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      paths_released: ${{ steps.release.outputs.paths_released }}
+      all: ${{ toJSON(steps.release.outputs) }}
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # baixa a versão exata que acabou de sair, num módulo de fora e com cache vazio
+  consumer:
+    needs: release
+    if: needs.release.outputs.releases_created == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJSON(needs.release.outputs.paths_released) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - env:
+          MODULE: ${{ matrix.module }}
+          VERSION: ${{ fromJSON(needs.release.outputs.all)[format('{0}--version', matrix.module)] }}
+        run: bash scripts/consumer.sh "$MODULE" "v$VERSION"

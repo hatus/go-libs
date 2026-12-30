@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "75b9c547bfbdc4908ea61e4e0525b005b5741ad4",
+  "release-type": "go",
+  "initial-version": "0.1.0",
+  "bump-minor-pre-major": true,
+  "separate-pull-requests": true,
+  "always-update": true,
+  "include-component-in-tag": true,
+  "tag-separator": "/",
+  "pull-request-title-pattern": "chore: lança${component} v${version}",
+  "pull-request-header": "Release preparado pelo release-please. O merge deste PR cria a tag e o release.",
+  "changelog-sections": [
+  {
+    "type": "feat",
+    "section": "Funcionalidades"
+  },
+  {
+    "type": "fix",
+    "section": "Correções"
+  },
+  {
+    "type": "perf",
+    "section": "Desempenho"
+  },
+  {
+    "type": "revert",
+    "section": "Reversões"
+  },
+  {
+    "type": "docs",
+    "section": "Documentação",
+    "hidden": true
+  },
+  {
+    "type": "refactor",
+    "section": "Refatoração",
+    "hidden": true
+  },
+  {
+    "type": "test",
+    "section": "Testes",
+    "hidden": true
+  },
+  {
+    "type": "build",
+    "section": "Build",
+    "hidden": true
+  },
+  {
+    "type": "ci",
+    "section": "CI",
+    "hidden": true
+  },
+  {
+    "type": "chore",
+    "section": "Manutenção",
+    "hidden": true
+  }
+],
+  "packages": {
+    "sound": { "component": "sound" }
+  }
+}

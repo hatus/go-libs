@@ -58,11 +58,14 @@ jobs:
           cache-dependency-path: "*/go.sum"
           repo-checkout: false
 
-  # Go estável: os testes de novo e um consumidor externo de cada módulo
+  # Go estável: os testes de novo, um consumidor externo de cada módulo e o
+  # relatório de API
   contracts:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # o gorelease compara com a tag anterior
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
@@ -78,4 +81,15 @@ jobs:
         run: |
           for module in sound config tui; do
             bash scripts/consumer.sh "$module"
+          done
+      # só informa enquanto os módulos estão em v0
+      - name: relatório de API
+        env:
+          GOWORK: "off"
+          GORELEASE: golang.org/x/exp/cmd/gorelease@v0.0.0-20261221221335-b60be12c2001
+        run: |
+          for module in sound config tui; do
+            echo "== $module"
+            (cd "$module" && go run "$GORELEASE") ||
+              echo "::warning::gorelease apontou algo em $module"
           done
